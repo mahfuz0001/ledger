@@ -1,2 +1,5 @@
 import { LedgerApp } from "@/components/ledger-app";
-export default function Home() { return <LedgerApp />; }
+import { publicStructuredData } from "@/lib/site";
+export default function Home() {
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(publicStructuredData()).replace(/</g, "\\u003c") }} /><LedgerApp /></>;
+}

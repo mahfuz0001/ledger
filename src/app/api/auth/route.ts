@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createSession, currentUser, hashPassword, rateLimit, sameOrigin, sessionCookie, tokenHash, verifyPassword } from "@/lib/auth";
 import { database } from "@/lib/db";
 import { emptyData } from "@/lib/finance";
+import { BodyError, readJsonBody } from "@/lib/request-body";
 export const runtime = "nodejs";
 const schema = z.object({ mode: z.enum(["login", "register"]), email: z.email().max(254).transform(s => s.toLowerCase().trim()), password: z.string().min(10).max(128), name: z.string().trim().min(1).max(60).optional() });
 export async function GET() {
@@ -17,8 +18,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Request origin not allowed. Check APP_URL." }, { status: 403 });
   if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Add your Neon DATABASE_URL to enable accounts." }, { status: 503 });
   try {
-    if (Number(request.headers.get("content-length") || 0) > 4096) return NextResponse.json({ error: "Request too large." }, { status: 413 });
-    const parsed = schema.safeParse(await request.json());
+    const parsed = schema.safeParse(await readJsonBody(request, 4096));
     if (!parsed.success) return NextResponse.json({ error: "Enter a valid email and a password with 10 to 128 characters." }, { status: 400 });
     const { mode, email, password, name } = parsed.data;
     if (!(await rateLimit(email))) return NextResponse.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof BodyError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Authentication failed", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Account service unavailable. Check database setup and try again." }, { status: 503 });
   }

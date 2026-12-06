@@ -13,6 +13,7 @@ import { Lifetime } from "./lifetime";
 import { MonthPicker } from "./date-picker";
 import { ThemeSettings, ThemeToggle } from "./theme-provider";
 import { balanceTotals, transactionCurrency } from "@/lib/finance";
+import { siteTitle } from "@/lib/site";
 
 type Page = "Overview" | "Transactions" | "Budgets" | "Savings goals" | "Reports" | "Settings" | "Accounts" | "Borrow & lend" | "Lifetime";
 type Modal = { kind: "transaction"; initial?: Transaction | Transaction["type"] } | { kind: "goal"; initial?: Goal } | { kind: "budget"; initial?: Budget } | { kind: "help" } | { kind: "install" } | { kind: "delete"; entity: "transactions" | "goals" | "budgets"; id: string; name: string } | null;
@@ -41,7 +42,7 @@ export function LedgerApp() {
     window.addEventListener("beforeinstallprompt", listener); window.addEventListener("appinstalled", done);
     return () => { cancelAnimationFrame(frame); display.removeEventListener("change", onDisplayChange); window.removeEventListener("beforeinstallprompt", listener); window.removeEventListener("appinstalled", done); };
   }, []);
-  useEffect(() => { document.title = `${page} · Ledger`; }, [page]);
+  useEffect(() => { document.title = user ? `${page} · Ledger` : siteTitle; }, [page, user]);
   function navigate(next: Page) { setPage(next); setMenu(false); setLimit(20); }
   async function install() {
     if (!installEvent) { setModal({ kind: "install" }); return; }
@@ -57,7 +58,7 @@ export function LedgerApp() {
     ledger.setNotice(`Exported ${items.length} transactions for ${month}.`);
   }
   const closeModal = () => { if (!busy) { setModal(null); setError(""); } };
-  if (!loading && !data && !user && !error) return <Welcome configured={configured} notice={notice} onSuccess={async () => { setModal(null); setPage("Overview"); setMenu(false); return ledger.load(); }} />;
+  if (!data && !user && !error) return <Welcome checking={loading} configured={configured} notice={notice} onSuccess={async () => { setModal(null); setPage("Overview"); setMenu(false); return ledger.load(); }} />;
   if (!data) return <div className="boot-screen"><div className="brand"><span className="brand-mark"><Flower2 size={25} /></span>ledger<span className="brand-period">.</span></div>{loading ? <><LoaderCircle className="spin" size={28} /><p>Opening your ledger…</p></> : <><h1>Your ledger is taking a moment</h1><p role="alert">{error}</p><button className="button primary" onClick={() => void ledger.load()}>Retry connection</button></>}</div>;
   const currency = data.settings.currency;
   const fmt = (n: number, compact = false) => money(n, currency, compact);

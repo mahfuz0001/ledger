@@ -121,7 +121,21 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-End-to-end tests build and start the production app on **port 3017** (separate from other dev projects). They cover transaction CRUD/persistence, savings contributions, budget creation, preferences, CSV download, source-specific expenses, wallet defaults, transfers, debt repayments, persistent dark mode, shadcn calendars inside dialogs, mobile navigation/overflow, empty states, screenshots, and PWA assets. Lifetime browser tests also cover undated entry creation, reload, editing, deletion, estimates, currency separation, unchanged monthly/wallet figures, and mobile dark-mode layout. Unit tests additionally cover lifetime totals and historical-entry validation, wallet math, legacy migration, debt integrity, currency constraints, and overpayment prevention. Screenshots are written to `test-results/` (gitignored).
+End-to-end tests build and start the production app on **port 3017** (separate from other dev projects). They cover transaction CRUD/persistence, savings contributions, budget creation, preferences, CSV download, source-specific expenses, wallet defaults, transfers, debt repayments, persistent dark mode, shadcn calendars inside dialogs, mobile navigation/overflow, empty states, screenshots, and PWA assets. Lifetime browser tests also cover undated entry creation, reload, editing, deletion, estimates, currency separation, unchanged monthly/wallet figures, and mobile dark-mode layout. Unit tests additionally cover lifetime totals and historical-entry validation, wallet math, legacy migration, debt integrity, currency constraints, and overpayment prevention. Additional tests cover server-rendered public content without JavaScript, FAQ/schema consistency, robots/sitemap/share assets, security headers, hover/focus chart feedback, reduced motion, streamed-body limits and content-type validation. Screenshots are written to `test-results/` (gitignored).
+
+## Interaction polish, SEO, and answer-engine content
+
+Statistical cards, goals, budgets, wallets, and debt cards have restrained hover feedback; rows and controls highlight appropriately. Read-only cards retain a normal cursor. Chart day groups expose exact income/expense values on hover **and keyboard focus**, with accessible labels. Touch users can focus chart groups; layouts do not depend on hover. Reduced-motion preferences disable card movement.
+
+The public welcome page is present in the initial server-rendered HTML, including a descriptive heading, semantic feature content, and expandable FAQs that work without JavaScript. Sign-in and financial tracking still require JavaScript. Metadata includes a title/description, Open Graph/Twitter sharing, and `public/social-card.png`. `src/lib/site.ts` centralizes matching visible FAQs and WebSite/SoftwareApplication/FAQPage JSON-LD; serialization escapes `<`. No fabricated ratings, pricing, organization claims, or user data are included.
+
+Set **`APP_URL` to the final HTTPS origin before building/deploying**. The canonical link, social image URLs, and single-public-page sitemap derive from that origin; if it is absent or invalid, URL-specific fields are omitted instead of inventing a domain. `robots.txt` discourages crawling APIs/offline fallback; private APIs also send noindex headers. Authentication, not robots, protects records. Use a separate staging deployment with host-level noindex/password protection if needed.
+
+Submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools, validate the public JSON-LD and social share card, and monitor indexing after launch. Clear answers and structured data help search/answer engines understand the app; **rankings, AI citations, and rich results are not guaranteed**. FAQ rich-result eligibility is restricted by search providers. There is no magic AEO tag.
+
+## Security
+
+See **[SECURITY.md](SECURITY.md)** for implemented safeguards, limitations, and the prioritized deployment checklist. New layers include streamed JSON body limits, JSON content-type enforcement, API noindex, a limited anti-embedding/base/object/form CSP, and production HSTS. This is not a full script CSP, a penetration-test report, or a claim of end-to-end encryption.
 
 ## Project layout
 

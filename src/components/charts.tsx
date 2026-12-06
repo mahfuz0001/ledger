@@ -11,10 +11,10 @@ export function CashflowChart({ transactions, month, currency }: { transactions:
   });
   const max = Math.max(...bins.flatMap(b => [b.income, b.expense]), 10000);
   const ceil = Math.ceil(max / 10000) * 10000;
-  return <div className="cashflow-chart" role="img" aria-label={`Income and expense chart for ${month}. ${bins.map(b => `Days ${b.label}: income ${money(b.income, currency)}, expenses ${money(b.expense, currency)}`).join(". ")}`}>
+  return <div className="cashflow-chart" role="group" aria-label={`Income and expense chart for ${month}. ${bins.map(b => `Days ${b.label}: income ${money(b.income, currency)}, expenses ${money(b.expense, currency)}`).join(". ")}`}>
     <div className="chart-y">{[1, 0.75, 0.5, 0.25, 0].map(n => <span key={n}>{new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(ceil * n / 100)}</span>)}</div>
     <div className="chart-plot"><div className="chart-grid">{[0, 1, 2, 3, 4].map(n => <i key={n} />)}</div>
-      <div className="chart-columns">{bins.map(b => <div className="chart-column" key={b.label}><div className="bar-pair"><span className="chart-bar income-bar" style={{ height: `${b.income / ceil * 100}%` }} title={`Income: ${money(b.income, currency)}`} /><span className="chart-bar expense-bar" style={{ height: `${b.expense / ceil * 100}%` }} title={`Expenses: ${money(b.expense, currency)}`} /></div><span className="x-label">{b.label}</span></div>)}</div>
+      <div className="chart-columns">{bins.map(b => <div className="chart-column" key={b.label} tabIndex={0} aria-label={`Days ${b.label}: income ${money(b.income, currency)}, expenses ${money(b.expense, currency)}`}><div className="chart-tooltip" aria-hidden="true"><strong>Days {b.label}</strong><span>Income · {money(b.income, currency)}</span><span>Expenses · {money(b.expense, currency)}</span></div><div className="bar-pair"><span className="chart-bar income-bar" style={{ height: `${b.income / ceil * 100}%` }} title={`Income: ${money(b.income, currency)}`} /><span className="chart-bar expense-bar" style={{ height: `${b.expense / ceil * 100}%` }} title={`Expenses: ${money(b.expense, currency)}`} /></div><span className="x-label">{b.label}</span></div>)}</div>
     </div>
   </div>;
 }
